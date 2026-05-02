@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Risk Prediction - Dual Algorithm System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .form-section {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-section {
+            display: none;
+            padding: 40px 30px;
+            background: #f8f9fa;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .algorithm-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .algo-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .algo-card.gradient {
+            border-left-color: #764ba2;
+        }
+
+        .algo-card h3 {
+            font-size: 1.1em;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .algo-card.gradient h3 {
+            color: #764ba2;
+        }
+
+        .algo-metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .algo-metric:last-child {
+            border-bottom: none;
+        }
+
+        .algo-metric-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .algo-metric-value {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .ensemble-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 5px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .ensemble-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .ensemble-probability {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .ensemble-risk {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .result-message {
+            font-size: 1.05em;
+            color: #666;
+            line-height: 1.6;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .back-btn {
+            padding: 12px 30px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+            font-size: 0.85em;
+            color: #856404;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .positive {
+            color: #e74c3c;
+        }
+
+        .negative {
+            color: #27ae60;
+        }
+
+        .info-banner {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-banner strong {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩺 Diabetes Risk Prediction</h1>
+            <p>Advanced Dual-Algorithm Analysis System</p>
+            <div class="badge">🌲 Random Forest + 🚀 Gradient Boosting</div>
+        </div>
+
+        <form id="diabetesForm" class="form-section">
+            <div class="info-banner">
+                <strong>🎯 Dual Algorithm System:</strong> Your data will be analyzed by both Random Forest and Gradient Boosting algorithms for maximum accuracy and reliability.
+            </div>
+
+            <div class="two-columns">
+                <div class="form-group">
+                    <label for="age">1. Age (in years)</label>
+                    <input type="number" id="age" name="age" min="1" max="120" required placeholder="e.g., 25">
+                </div>
+                <div class="form-group">
+                    <label for="gender">2. Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="familyHistory">3. Family Diabetic History</label>
+                <select id="familyHistory" name="familyHistory" required>
+                    <option value="">Select family history</option>
+                    <option value="None">None / No family history</option>
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Ancestors(Father side)">Ancestors (Father side)</option>
+                    <option value="Ancestors(Mother side)">Ancestors (Mother side)</option>
+                    <option value="Father, Mother">Both Parents</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="junkFood">4. Frequency of Junk Food Consumed</label>
+                <select id="junkFood" name="junkFood" required>
+                    <option value="">Select frequency</option>
+                    <option value="Occasionally/ Holidays/ Never">Occasionally / Holidays / Never</option>
+                    <option value="Once a week">Once a week</option>
+                    <option value="3-4 times a week">3-4 times a week</option>
+                    <option value="Everyday">Everyday</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="exercise">5. Frequency of Exercise</label>
+                <select id="exercise" name="exercise" required>
+                    <option value="">Select frequency</option>
+                    <option value="Never">Never</option>
+                    <option value="Rarely">Rarely</option>
+                    <option value="Few days a week">Few days a week</option>
+                    <option value="Everyday">Everyday</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="smoking">6. Smoke / Drugs / Alcohol Consumption</label>
+                <select id="smoking" name="smoking" required>
+                    <option value="">Select option</option>
+                    <option value="Never">Never</option>
+                    <option value="Sometimes">Sometimes</option>
+                    <option value="Regular">Regular</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sleep">7. Average Sleep Hours</label>
+                <select id="sleep" name="sleep" required>
+                    <option value="">Select sleep hours</option>
+                    <option value="Less than 6 hours">Less than 6 hours</option>
+                    <option value="6-8 hours">6-8 hours</option>
+                    <option value="Greater than 8 hours">Greater than 8 hours</option>
+                </select>
+            </div>
+
+            <div class="two-columns">
+                <div class="form-group">
+                    <label for="weight">8. Weight (in kg)</label>
+                    <input type="number" id="weight" name="weight" min="20" max="300" step="0.1" required placeholder="e.g., 70">
+                </div>
+                <div class="form-group">
+                    <label for="height">9. Height (in cm)</label>
+                    <input type="number" id="height" name="height" min="100" max="250" step="0.1" required placeholder="e.g., 170">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="medicalHistory">10. Any Medical History</label>
+                <input type="text" id="medicalHistory" name="medicalHistory" required placeholder="e.g., No, Thyroid, Blood Pressure, etc.">
+            </div>
+
+            <div class="form-group">
+                <label for="travel">11. How Frequent Do You Travel?</label>
+                <select id="travel" name="travel" required>
+                    <option value="">Select frequency</option>
+                    <option value="Very rarely">Very rarely</option>
+                    <option value="Once in a year">Once in a year</option>
+                    <option value="Once in six months">Once in six months</option>
+                    <option value="Once in a month">Once in a month</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-btn">🔍 Analyze with Dual Algorithms</button>
+
+            <div class="disclaimer">
+                <strong>⚠️ Medical Disclaimer:</strong> This tool uses two machine learning algorithms (Random Forest and Gradient Boosting) for comprehensive risk assessment. Results are for screening purposes only and NOT a medical diagnosis. Please consult a qualified healthcare professional for accurate diagnosis, treatment, and medical advice.
+            </div>
+        </form>
+
+        <div class="loading" id="loadingSection">
+            <div class="spinner"></div>
+            <p style="color: #667eea; font-weight: 600;">Analyzing with both algorithms...</p>
+            <p style="color: #666; font-size: 0.9em; margin-top: 10px;">Random Forest + Gradient Boosting</p>
+        </div>
+
+        <div id="resultSection" class="result-section">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🔍</div>
+                <h2 class="result-title" id="resultTitle">Dual Algorithm Analysis Complete</h2>
+            </div>
+
+            <!-- Ensemble Result (Combined) -->
+            <div class="ensemble-card">
+                <h3>🎯 Combined Prediction (Ensemble)</h3>
+                <div class="ensemble-probability" id="ensembleProbability">--%</div>
+                <div class="ensemble-risk" id="ensembleRisk">Risk Level: --</div>
+            </div>
+
+            <!-- Individual Algorithm Results -->
+            <div class="algorithm-comparison">
+                <div class="algo-card">
+                    <h3>🌲 Random Forest</h3>
+                    <div class="algo-metric">
+                        <span class="algo-metric-label">Prediction:</span>
+                        <span class="algo-metric-value" id="rfPrediction">--</span>
+                    </div>
+                    <div class="algo-metric">
+                        <span class="algo-metric-label">Probability:</span>
+                        <span class="algo-metric-value" id="rfProbability">--%</span>
+                    </div>
+                </div>
+
+                <div class="algo-card gradient">
+                    <h3>🚀 Gradient Boosting</h3>
+                    <div class="algo-metric">
+                        <span class="algo-metric-label">Prediction:</span>
+                        <span class="algo-metric-value" id="gbPrediction">--</span>
+                    </div>
+                    <div class="algo-metric">
+                        <span class="algo-metric-label">Probability:</span>
+                        <span class="algo-metric-value" id="gbProbability">--%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BMI Card -->
+            <div class="result-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Your BMI</div>
+                    <div class="stat-value" id="bmiValue">--</div>
+                </div>
+            </div>
+
+            <!-- Message -->
+            <div class="result-message" id="resultMessage">
+                Your detailed analysis will appear here.
+            </div>
+
+            <div style="text-align: center;">
+                <button class="back-btn" onclick="resetForm()">📋 Take Another Assessment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('diabetesForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                familyHistory: document.getElementById('familyHistory').value,
+                junkFood: document.getElementById('junkFood').value,
+                exercise: document.getElementById('exercise').value,
+                smoking: document.getElementById('smoking').value,
+                sleep: document.getElementById('sleep').value,
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                medicalHistory: document.getElementById('medicalHistory').value,
+                travel: document.getElementById('travel').value
+            };
+
+            document.querySelector('.form-section').style.display = 'none';
+            document.getElementById('loadingSection').classList.add('show');
+
+            await predictDiabetes(formData);
+        });
+
+        async function predictDiabetes(data) {
+            try {
+                const response = await fetch('http://localhost:5000/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) throw new Error('Prediction failed');
+
+                const result = await response.json();
+                
+                document.getElementById('loadingSection').classList.remove('show');
+                displayResult(result);
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingSection').classList.remove('show');
+                document.getElementById('resultSection').classList.add('show');
+                
+                document.getElementById('resultIcon').textContent = '❌';
+                document.getElementById('resultTitle').textContent = 'Connection Error';
+                document.getElementById('resultMessage').textContent = 
+                    'Unable to connect to the server. Please ensure the backend is running on http://localhost:5000';
+            }
+        }
+
+        function displayResult(result) {
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.add('show');
+
+            // Icon and Title
+            if (result.isDiabetic) {
+                document.getElementById('resultIcon').textContent = '⚠️';
+                document.getElementById('resultTitle').textContent = 'Higher Risk Detected';
+                document.getElementById('resultTitle').className = 'result-title positive';
+            } else {
+                document.getElementById('resultIcon').textContent = '✅';
+                document.getElementById('resultTitle').textContent = 'Lower Risk Detected';
+                document.getElementById('resultTitle').className = 'result-title negative';
+            }
+
+            // Ensemble Results
+            document.getElementById('ensembleProbability').textContent = result.probability + '%';
+            document.getElementById('ensembleRisk').textContent = 'Risk Level: ' + result.riskLevel;
+
+            // Random Forest Results
+            document.getElementById('rfPrediction').textContent = 
+                result.modelDetails.randomForest.prediction ? 'Diabetic' : 'Non-Diabetic';
+            document.getElementById('rfProbability').textContent = 
+                result.modelDetails.randomForest.probability + '%';
+
+            // Gradient Boosting Results
+            document.getElementById('gbPrediction').textContent = 
+                result.modelDetails.gradientBoosting.prediction ? 'Diabetic' : 'Non-Diabetic';
+            document.getElementById('gbProbability').textContent = 
+                result.modelDetails.gradientBoosting.probability + '%';
+
+            // BMI
+            document.getElementById('bmiValue').textContent = result.bmi;
+
+            // Message
+            document.getElementById('resultMessage').textContent = result.message;
+        }
+
+        function resetForm() {
+            document.getElementById('diabetesForm').reset();
+            document.querySelector('.form-section').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('loadingSection').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
